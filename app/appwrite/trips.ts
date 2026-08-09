@@ -1,11 +1,15 @@
 import {appwriteConfig, database} from "~/appwrite/client";
 import {Query} from "appwrite";
 
-export const getAllTrips = async (limit: number, offset: number) => {
+export const getAllTrips = async (limit: number, offset: number, userId?: string) => {
+    const queries = [Query.limit(limit), Query.offset(offset), Query.orderDesc('createdAt')];
+    if (userId) {
+        queries.push(Query.equal('userId', userId));
+    }
     const allTrips = await database.listDocuments(
         appwriteConfig.databaseId,
         appwriteConfig.tripCollectionId,
-        [Query.limit(limit), Query.offset(offset), Query.orderDesc('createdAt')]
+        queries
     )
 
     if(allTrips.total === 0) {

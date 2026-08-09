@@ -36,6 +36,7 @@ export const storeUserData = async () => {
                 name: user.name,
                 imageUrl: profilePicture,
                 joinedAt: new Date().toISOString(),
+                status: 'user'
             }
         );
 
@@ -65,9 +66,15 @@ const getGooglePicture = async (accessToken: string) => {
 
 export const loginWithGoogle = async () => {
     try {
+        try {
+            await account.deleteSession("current");
+        } catch (e) {
+            // No active session to delete, which is expected
+        }
+
         account.createOAuth2Session(
             OAuthProvider.Google,
-            `${window.location.origin}/dashboard`,
+            `${window.location.origin}/`,
             `${window.location.origin}/404`
         );
     } catch (error) {

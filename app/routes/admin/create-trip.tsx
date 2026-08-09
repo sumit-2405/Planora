@@ -9,6 +9,7 @@ import {world_map} from "~/constants/world_map";
 import {ButtonComponent} from "@syncfusion/ej2-react-buttons";
 import {account} from "~/appwrite/client";
 import {useNavigate} from "react-router";
+import TripDetailsPreview from "../../../components/TripDetailsPreview";
 
 export const loader = async () => {
     try {
@@ -66,6 +67,8 @@ const CreateTrip = ({ loaderData }: Route.ComponentProps ) => {
     });
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [generatedTrip, setGeneratedTrip] = useState<any>(null);
+    const [saving, setSaving] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
        e.preventDefault()
@@ -112,8 +115,8 @@ const CreateTrip = ({ loaderData }: Route.ComponentProps ) => {
 
            const result = await response.json();
 
-           if(result?.id) {
-               navigate(`/trips/${result.id}`);
+           if(result?.trip) {
+               setGeneratedTrip(result);
            } else {
                setError(result?.error || 'Failed to generate a trip');
            }
@@ -123,6 +126,33 @@ const CreateTrip = ({ loaderData }: Route.ComponentProps ) => {
        } finally {
            setLoading(false)
        }
+    };
+
+    const handleSaveTrip = async () => {
+        setSaving(true);
+        setError(null);
+        try {
+            const user = await account.get();
+            const response = await fetch('/api/save-trip', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    trip: generatedTrip.trip,
+                    imageUrls: generatedTrip.imageUrls,
+                    userId: user.$id
+                })
+            });
+            const result = await response.json();
+            if(result?.id) {
+                navigate(`/trips/${result.id}`);
+            } else {
+                setError(result?.error || 'Failed to save trip');
+            }
+        } catch (e: any) {
+            setError(e.message || 'An unexpected error occurred while saving');
+        } finally {
+            setSaving(false);
+        }
     };
 
     const handleChange = (key: keyof TripFormData, value: string | number)  => {
@@ -146,6 +176,43 @@ const CreateTrip = ({ loaderData }: Route.ComponentProps ) => {
             <Header title="Add a New Trip" description="View and edit AI Generated travel plans" />
 
             <section className="mt-2.5 wrapper-md">
+                {generatedTrip ? (
+                    <div className="flex flex-col gap-8">
+                        <div className="bg-green-50 text-green-700 p-4 rounded-md border border-green-200">
+                            <h3 className="font-semibold text-lg mb-1">Trip Generated Successfully!</h3>
+                            <p>Preview your itinerary below. You must click "Save to Profile" to keep this trip.</p>
+                        </div>
+                        
+                        <div className="flex gap-4 mb-4">
+                            <ButtonComponent 
+                                cssClass="e-danger e-outline"
+                                className="!h-12 flex-1" 
+                                onClick={() => setGeneratedTrip(null)}
+                                disabled={saving}
+                            >
+                                Discard
+                            </ButtonComponent>
+                            <ButtonComponent 
+                                cssClass="e-success"
+                                className="!h-12 flex-1" 
+                                onClick={handleSaveTrip}
+                                disabled={saving}
+                            >
+                                {saving ? 'Saving...' : 'Save to Profile'}
+                            </ButtonComponent>
+                        </div>
+
+                        {error && (
+                            <div className="error">
+                                <p>{error}</p>
+                            </div>
+                        )}
+
+                        <div className="opacity-70 pointer-events-none">
+                            <TripDetailsPreview tripData={{...generatedTrip.trip, imageUrls: generatedTrip.imageUrls}} />
+                        </div>
+                    </div>
+                ) : (
                 <form className="trip-form" onSubmit={handleSubmit}>
                     <div>
                         <label htmlFor="country">
@@ -256,6 +323,7 @@ const CreateTrip = ({ loaderData }: Route.ComponentProps ) => {
                         </ButtonComponent>
                     </footer>
                 </form>
+                )}
             </section>
         </main>
     )

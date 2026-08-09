@@ -1,4 +1,4 @@
-import {Link, useLocation} from "react-router";
+import {useLocation, useNavigate} from "react-router";
 import {cn} from "~/lib/utils";
 import {IntlBase} from "@syncfusion/ej2-base";
 import getActualDateTimeFormat = IntlBase.getActualDateTimeFormat;
@@ -13,6 +13,7 @@ interface Props {
 
 const Header = ({ title, description, ctaText, ctaUrl }: Props) => {
     const location = useLocation();
+    const navigate = useNavigate();
 
     return (
         <header className="header">
@@ -22,12 +23,10 @@ const Header = ({ title, description, ctaText, ctaUrl }: Props) => {
             </article>
 
             {ctaText && ctaUrl && (
-                <Link to={ctaUrl}>
-                    <ButtonComponent type="button" className="button-class !h-11 !w-full md:w-[240px]">
-                        <img src="/assets/icons/plus.svg" alt="plus" className="size-5" />
-                        <span className="p-16-semibold text-white">{ctaText}</span>
-                    </ButtonComponent>
-                </Link>
+                <ButtonComponent type="button" className="button-class !h-11 !w-full md:!w-fit !px-6" onClick={() => navigate(ctaUrl)}>
+                    <img src="/assets/icons/plus.svg" alt="plus" className="size-5" />
+                    <span className="p-16-semibold text-white">{ctaText}</span>
+                </ButtonComponent>
             )}
         </header>
     )

@@ -6,18 +6,23 @@ import type {Route} from './+types/trips'
 import {useState} from "react";
 import {PagerComponent} from "@syncfusion/ej2-react-grids";
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-    const limit = 8;
+import { getUser } from "~/appwrite/auth";
+
+export const clientLoader = async ({ request }: LoaderFunctionArgs) => {
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get('page') || "1", 10);
+    const page = parseInt(url.searchParams.get('page') || '1', 10);
+    const limit = 8;
     const offset = (page - 1) * limit;
 
-    const { allTrips, total } = await getAllTrips(limit, offset);
+    const user = await getUser();
+    const isAdmin = user?.email === 'admin@tourvisto.com';
+
+    const { allTrips, total } = await getAllTrips(limit, offset, isAdmin ? undefined : user?.accountId);
 
     return {
-        trips: allTrips.map(({ $id, tripDetails, imageUrls }) => ({
+        trips: allTrips.map(({ $id, tripDetail, imageUrls }) => ({
             id: $id,
-            ...parseTripData(tripDetails),
+            ...parseTripData(tripDetail),
             imageUrls: imageUrls ?? []
         })),
         total

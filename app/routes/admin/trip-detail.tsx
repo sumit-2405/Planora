@@ -1,9 +1,9 @@
-import type {LoaderFunctionArgs} from "react-router";
+import {Link, type LoaderFunctionArgs} from "react-router";
 import {getAllTrips, getTripById} from "~/appwrite/trips";
 import type { Route } from './+types/trip-detail';
 import {cn, getFirstWord, parseTripData} from "~/lib/utils";
 import {Header, InfoPill, TripCard} from "../../../components";
-import {ChipDirective, ChipListComponent, ChipsDirective} from "@syncfusion/ej2-react-buttons";
+import {ButtonComponent, ChipDirective, ChipListComponent, ChipsDirective} from "@syncfusion/ej2-react-buttons";
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
     const { tripId } = params;
@@ -16,9 +16,9 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 
     return {
         trip,
-        allTrips: trips.allTrips.map(({ $id, tripDetails, imageUrls }) => ({
+        allTrips: trips.allTrips.map(({ $id, tripDetail, imageUrls }) => ({
             id: $id,
-            ...parseTripData(tripDetails),
+            ...parseTripData(tripDetail),
             imageUrls: imageUrls ?? []
         }))
     }
@@ -26,7 +26,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 
 const TripDetail = ({ loaderData }: Route.ComponentProps) => {
     const imageUrls = loaderData?.trip?.imageUrls || [];
-    const tripData = parseTripData(loaderData?.trip?.tripDetails);
+    const tripData = parseTripData(loaderData?.trip?.tripDetail);
 
     const {
         name, duration, itinerary, travelStyle,
@@ -53,8 +53,15 @@ const TripDetail = ({ loaderData }: Route.ComponentProps) => {
 
             <section className="container wrapper-md">
                 <header>
-                    <h1 className="p-40-semibold text-dark-100">{name}</h1>
-                    <div className="flex items-center gap-5">
+                    <div className="flex justify-between items-start w-full">
+                        <h1 className="p-40-semibold text-dark-100">{name}</h1>
+                        <Link to={`/trips/${loaderData?.trip?.$id}/edit`}>
+                            <ButtonComponent cssClass="e-outline" className="!h-10">
+                                Edit Trip
+                            </ButtonComponent>
+                        </Link>
+                    </div>
+                    <div className="flex items-center gap-5 mt-4">
                 <InfoPill
                     text={`${duration} day plan`}
                     image="/assets/icons/calendar.svg"

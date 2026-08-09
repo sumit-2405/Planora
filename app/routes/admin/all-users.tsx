@@ -4,7 +4,16 @@ import {cn, formatDate} from "~/lib/utils";
 import {getAllUsers} from "~/appwrite/auth";
 import type {Route} from "./+types/all-users"
 
-export const loader = async () => {
+import { redirect } from "react-router";
+import { getUser } from "~/appwrite/auth";
+
+export const clientLoader = async () => {
+    const user = await getUser();
+    const isAdmin = user?.email === 'admin@tourvisto.com' || user?.status === 'admin';
+    if (!isAdmin) {
+        return redirect('/trips');
+    }
+
     const { users, total } = await getAllUsers(10, 0);
 
     return { users, total };

@@ -21,7 +21,13 @@ const NavItems = ({ handleClick }: { handleClick?: () => void}) => {
 
             <div className="container">
                 <nav>
-                    {sidebarItems.map(({ id, href, icon, label }) => (
+                    {sidebarItems.filter((item) => {
+                        const isAdmin = user?.email === 'admin@tourvisto.com' || user?.status === 'admin';
+                        if (!isAdmin && (item.href === '/dashboard' || item.href === '/all-users')) {
+                            return false;
+                        }
+                        return true;
+                    }).map(({ id, href, icon, label }) => (
                         <NavLink to={href} key={id}>
                             {({ isActive }: { isActive: boolean }) => (
                                 <div className={cn('group nav-item', {
