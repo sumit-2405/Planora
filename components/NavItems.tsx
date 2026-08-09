@@ -3,8 +3,7 @@ import {sidebarItems} from "~/constants";
 import {cn} from "~/lib/utils";
 import {logoutUser} from "~/appwrite/auth";
 
-const NavItems = ({ handleClick }: { handleClick?: () => void}) => {
-    const user = useLoaderData();
+const NavItems = ({ handleClick, user }: { handleClick?: () => void, user?: any }) => {
     const navigate = useNavigate();
 
     const handleLogout = async () => {

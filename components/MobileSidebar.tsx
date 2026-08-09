@@ -4,7 +4,7 @@ import {Link} from "react-router";
 import {SidebarComponent} from "@syncfusion/ej2-react-navigations";
 import NavItems from "./NavItems";
 
-const MobileSidebar = () => {
+const MobileSidebar = ({ user }: { user?: any }) => {
     let sidebar: SidebarComponent;
 
     const toggleSidebar = () => {
@@ -37,7 +37,7 @@ const MobileSidebar = () => {
                 showBackdrop={true}
                 type="over"
             >
-                <NavItems handleClick={toggleSidebar} />
+                <NavItems user={user} handleClick={toggleSidebar} />
             </SidebarComponent>
         </div>
     )
