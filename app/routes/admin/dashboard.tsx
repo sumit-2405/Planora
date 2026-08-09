@@ -17,25 +17,30 @@ import {tripXAxis, tripyAxis, userXAxis, useryAxis} from "~/constants";
 import {redirect} from "react-router";
 
 export const clientLoader = async () => {
+    const user = await getUser();
+    const isAdmin = user?.email === 'admin@tourvisto.com' || user?.status === 'admin';
+    
+    if (!isAdmin) {
+        return redirect('/trips');
+    }
+    
     const [
-        user,
         dashboardStats,
         trips,
         userGrowth,
         tripsByTravelStyle,
         allUsers,
     ] = await Promise.all([
-        await getUser(),
         await getUsersAndTripsStats(),
-        await getAllTrips(4, 0),
+        await getAllTrips(4, 0, isAdmin ? undefined : user?.accountId),
         await getUserGrowthPerDay(),
         await getTripsByTravelStyle(),
         await getAllUsers(4, 0),
     ])
 
-    const allTrips = trips.allTrips.map(({ $id, tripDetails, imageUrls }) => ({
+    const allTrips = trips.allTrips.map(({ $id, tripDetail, imageUrls }) => ({
         id: $id,
-        ...parseTripData(tripDetails),
+        ...parseTripData(tripDetail),
         imageUrls: imageUrls ?? []
     }))
 

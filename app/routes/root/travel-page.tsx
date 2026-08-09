@@ -1,4 +1,4 @@
-import {Link, type LoaderFunctionArgs, useSearchParams} from "react-router";
+import {Link, type LoaderFunctionArgs, useSearchParams, useNavigate} from "react-router";
 import {ButtonComponent} from "@syncfusion/ej2-react-buttons";
 import {cn, parseTripData} from "~/lib/utils";
 import {Header, TripCard} from "../../../components";
@@ -33,21 +33,21 @@ const FeaturedDestination = ({ containerClass = '', bigCard = false, rating, tit
     </section>
 )
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-    const limit = 8;
+export const clientLoader = async ({ request }: LoaderFunctionArgs) => {
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get('page') || "1", 10);
+    const page = parseInt(url.searchParams.get('page') || '1', 10);
+    const limit = 8;
     const offset = (page - 1) * limit;
 
-    const [user, { allTrips, total } ] = await Promise.all([
-        getUser(),
-        getAllTrips(limit, offset),
-    ])
+    const user = await getUser();
+    const isAdmin = user?.email === 'admin@tourvisto.com';
+
+    const { allTrips, total } = await getAllTrips(limit, offset, isAdmin ? undefined : user?.accountId);
 
     return {
-        trips: allTrips.map(({ $id, tripDetails, imageUrls }) => ({
+        trips: allTrips.map(({ $id, tripDetail, imageUrls }) => ({
             id: $id,
-            ...parseTripData(tripDetails),
+            ...parseTripData(tripDetail),
             imageUrls: imageUrls ?? []
         })),
         total
@@ -56,6 +56,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 const TravelPage = ({ loaderData }: Route.ComponentProps) => {
     const trips = loaderData.trips as Trip[] | [];
+    const navigate = useNavigate();
 
     const [searchParams] = useSearchParams();
     const initialPage = Number(searchParams.get('page') || '1')
@@ -82,13 +83,11 @@ const TravelPage = ({ loaderData }: Route.ComponentProps) => {
                             </p>
                         </article>
 
-                        <Link to="#trips">
-                            <ButtonComponent type="button" className="button-class !h-11 !w-full md:!w-[240px]">
-                                <span className="p-16-semibold text-white">
-                                    Get Started
-                                </span>
-                            </ButtonComponent>
-                        </Link>
+                        <ButtonComponent type="button" className="button-class !h-11 !w-full md:!w-fit !px-6" onClick={() => navigate('/trips/create')}>
+                            <span className="p-16-semibold text-white">
+                                Get Started
+                            </span>
+                        </ButtonComponent>
                     </section>
                 </div>
             </section>
@@ -167,16 +166,18 @@ const TravelPage = ({ loaderData }: Route.ComponentProps) => {
                     ))}
                 </div>
 
-                <PagerComponent
-                    totalRecordsCount={loaderData.total}
-                    pageSize={8}
-                    currentPage={currentPage}
-                    click={(args) => handlePageChange(args.currentPage)}
-                    cssClass="!mb-4"
-                />
+                {loaderData.total > 0 && (
+                    <PagerComponent
+                        totalRecordsCount={loaderData.total}
+                        pageSize={8}
+                        currentPage={currentPage}
+                        click={(args) => handlePageChange(args.currentPage)}
+                        cssClass="!mb-4"
+                    />
+                )}
             </section>
 
-            <footer className="h-28 bg-white">
+            <footer className="h-28 bg-white border-t border-gray-200">
                 <div className="wrapper footer-container">
                     <Link to="/">
                         <img
