@@ -83,7 +83,7 @@ const TravelPage = ({ loaderData }: Route.ComponentProps) => {
                             </p>
                         </article>
 
-                        <ButtonComponent type="button" className="button-class !h-11 !w-full md:!w-fit !px-6" onClick={() => navigate('/trips/create')}>
+                        <ButtonComponent type="button" className="button-class !h-11 !w-full md:!w-fit !px-6" onClick={() => navigate('/trips')}>
                             <span className="p-16-semibold text-white">
                                 Get Started
                             </span>
