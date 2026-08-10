@@ -127,3 +127,24 @@ export const getAllUsers = async (limit: number, offset: number) => {
         return { users: [], total: 0 }
     }
 }
+
+export const getUsersByAccountIds = async (accountIds: string[]) => {
+    if (!accountIds || accountIds.length === 0) return [];
+    
+    // Appwrite limits the number of items in a query array, usually 100
+    // But since we fetch up to 8 trips per page, accountIds will be max 8.
+    try {
+        const { documents } = await database.listDocuments(
+            appwriteConfig.databaseId,
+            appwriteConfig.userCollectionId,
+            [
+                Query.equal("accountId", accountIds),
+                Query.select(["name", "email", "imageUrl", "accountId"]),
+            ]
+        );
+        return documents;
+    } catch (error) {
+        console.error("Error fetching users by account IDs:", error);
+        return [];
+    }
+};

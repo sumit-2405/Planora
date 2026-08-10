@@ -40,7 +40,7 @@ export const clientLoader = async ({ request }: LoaderFunctionArgs) => {
     const offset = (page - 1) * limit;
 
     const user = await getUser();
-    const isAdmin = user?.email === 'admin@tourvisto.com';
+    const isAdmin = user?.email === 'admin@tourvisto.com' || user?.status === 'admin';
 
     const { allTrips, total } = await getAllTrips(limit, offset, isAdmin ? undefined : user?.accountId);
 
