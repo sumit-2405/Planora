@@ -19,12 +19,6 @@ const NavItems = ({ handleClick, user }: { handleClick?: () => void, user?: any 
             </Link>
 
             <div className="container">
-                <div className="text-xs text-red-500 font-bold mb-4 bg-red-100 p-2 rounded">
-                    DEBUG INFO: <br/>
-                    isAdmin: {String(user?.email === 'admin@tourvisto.com' || user?.status === 'admin')} <br/>
-                    email: {user?.email || 'UNDEFINED'} <br/>
-                    status: {user?.status || 'UNDEFINED'}
-                </div>
                 <nav>
                     {sidebarItems.filter((item) => {
                         const isAdmin = user?.email === 'admin@tourvisto.com' || user?.status === 'admin';
